@@ -19,7 +19,7 @@ class aelmbyf66tpnoweuom {
     }
 
     error(message) {
-        throw new Error("YF Esolang: " + message);
+        throw new Error("Error: " + message);
     }
 
     // Find a matching closing bracket.
@@ -102,10 +102,11 @@ class aelmbyf66tpnoweuom {
             return JSON.stringify(this.vars[name]);
         });
 
-        // Input aliases
+        // Input aliases: read the complete input
         text = text.replace(/@Put In|@Entered/g, () => {
-            if (this.inputPosition >= this.input.length) return "";
-            return this.input[this.inputPosition++];
+            const remaining = this.input.slice(this.inputPosition);
+            this.inputPosition = this.input.length;
+            return JSON.stringify(remaining);
         });
 
         return text;
