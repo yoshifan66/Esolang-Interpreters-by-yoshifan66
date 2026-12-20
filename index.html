@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Esolang Interpreter by yoshifan66</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <div id="language-container" class="language-container" hidden>
+            <label for="language-select">Language:</label>
+            <select id="language-select"></select>
+        </div>
+
+        <section class="editor">
+            <label for="code">Code</label>
+            <textarea
+                id="code"
+                spellcheck="false"
+                placeholder="Write code here"
+            ></textarea>
+        </section>
+
+        <section class="editor">
+            <label for="input">Input</label>
+            <textarea
+                id="input"
+                spellcheck="false"
+                placeholder="Input something here"
+            ></textarea>
+        </section>
+
+        <button id="run-button">Run</button>
+
+        <section class="editor">
+            <label for="output">Output</label>
+            <textarea
+                id="output"
+                readonly
+                placeholder="Output will be shown here"
+            ></textarea>
+        </section>
+
+        <div id="status"></div>
+    </main>
+
+    <footer>
+        Esolang Interpreter Online
+    </footer>
+
+    <script type="module" src="main.js"></script>
+
+</body>
+</html>
