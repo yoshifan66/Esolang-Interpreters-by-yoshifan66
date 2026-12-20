@@ -47,21 +47,14 @@ class aelmbyf66tpnoweuom {
             const c = code[i];
 
             if (comment) {
-                if (c === "\\" && code[i + 1] === "/") {
+                if (c === "\\") {
                     comment = false;
                     i++;
                 }
                 continue;
             }
 
-            if (quote) {
-                if (c === quote && code[i - 1] !== "\\") {
-                    quote = null;
-                }
-                continue;
-            }
-
-            if (c === "/" && code[i + 1] === "\\") {
+            if (c === "/") {
                 comment = true;
                 i++;
                 continue;
