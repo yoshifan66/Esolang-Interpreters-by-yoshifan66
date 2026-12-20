@@ -160,6 +160,53 @@ class aelmbyf66tpnoweuom {
         this.execute(code);
     }
 
+    removeComments(code) {
+        let result = "";
+        let quote = null;
+
+        for (let i = 0; i < code.length; i++) {
+            const c = code[i];
+
+            if (quote !== null) {
+                result += c;
+
+                if (c === "\\" && i + 1 < code.length) {
+                    result += code[++i];
+                    continue;
+                }
+
+                if (c === quote) {
+                    quote = null;
+                }
+
+                continue;
+            }
+
+            if (c === '"' || c === "'") {
+                quote = c;
+                result += c;
+                continue;
+            }
+
+            if (c === "/") {
+                const end = code.indexOf("\\", i + 1);
+
+                if (end === -1) {
+                    this.error("Unclosed comment.");
+                }
+
+                const comment = code.slice(i, end + 1);
+                result += comment.replace(/[^\n]/g, "");
+                i = end;
+                continue;
+            }
+
+            result += c;
+        }
+
+        return result;
+    }
+
     execute(code) {
         let i = 0;
 
@@ -537,7 +584,8 @@ class aelmbyf66tpnoweuom {
             this.inputPosition = 0;
         }
 
-        this.execute(String(code));
+        code = this.removeComments(String(code));
+        this.execute(code);
         return this.output;
     }
 }
