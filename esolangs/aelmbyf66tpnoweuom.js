@@ -138,12 +138,14 @@ class aelmbyf66tpnoweuom {
 
     // String interpolation.
     interpolate(str) {
-        str = str.replace(/\*([^*]+)\*/g, (match, expression) => {
-            return this.evaluate(expression);
+        // Evaluate expressions inside ts[...].
+        str = str.replace(/ts\[([^\]]*)\]/g, (match, expression) => {
+            return String(this.evaluate(expression));
         });
 
-        str = str.replace(/ts\[:([a-zA-Z_]\w*):\]/g, (match, name) => {
-            return String(this.vars[name] ?? "");
+        // Evaluate *expression* interpolation.
+        str = str.replace(/\*([^*]+)\*/g, (match, expression) => {
+            return this.evaluate(expression);
         });
 
         return str;
@@ -303,7 +305,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Repetition: ^Pneumoultramicroscopicsilicovolcanoconiosis N [code]
+            // Repetition
             if (code.startsWith("^Pneumoultramicroscopicsilicovolcanoconiosis", i)) {
                 const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
                 const match = code.slice(start).match(/^\s*(\d+)\s*\[/);
@@ -321,7 +323,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Execute once: ^floccinaucinihilipilification [code]
+            // Execute once
             if (code.startsWith("^floccinaucinihilipilification", i)) {
                 const start = i + "^floccinaucinihilipilification".length;
                 const open = code.indexOf("[", start);
@@ -349,7 +351,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Split: seperate[separator] (input) {list}
+            // Split
             if (code.startsWith("seperate[", i)) {
                 const open = i + "seperate".length;
                 const close = this.findEnd(code, open, "[", "]");
@@ -398,7 +400,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Function declaration: €e [;v;] (body)
+            // Function declaration
             if (code[i] === "€") {
                 const match = code.slice(i).match(/^€([a-zA-Z_]\w*)\s*\[/);
                 if (match) {
@@ -424,7 +426,7 @@ class aelmbyf66tpnoweuom {
                 }
             }
 
-            // Function call: name[value]
+            // Function call
             const call = code.slice(i).match(/^([a-zA-Z_]\w*)\[([^\]]*)\]/);
             if (call && this.functions[call[1]]) {
                 const fn = this.functions[call[1]];
@@ -518,7 +520,6 @@ class aelmbyf66tpnoweuom {
         return this.output;
     }
 }
-
 
 export default {
     name: "aelmbyf66tpnoweuom",
