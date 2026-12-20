@@ -453,6 +453,7 @@ class aelmbyf66tpnoweuom {
         }
     }
 
+
     statementEnd(code, start) {
         let quote = null;
         let depth = 0;
@@ -460,8 +461,22 @@ class aelmbyf66tpnoweuom {
         for (let i = start; i < code.length; i++) {
             const c = code[i];
 
+            // Skip Comments
+            if (!quote && c === "/" && code[i + 1] === "\\") {
+                const end = code.indexOf("\\/", i + 2);
+    
+                if (end === -1) {
+                    this.error("Unclosed comment.");
+                }
+
+                i = end + 1;
+                continue;
+            }
+            
             if (quote) {
-                if (c === quote && code[i - 1] !== "\\") quote = null;
+                if (c === quote && code[i - 1] !== "\\") {
+                    quote = null;
+                }
                 continue;
             }
 
