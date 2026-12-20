@@ -352,10 +352,9 @@ class aelmbyf66tpnoweuom {
             }
 
             // Repetition
-            if (code.startsWith("^Pneumoultramicroscopicsilicovolcanoconiosis", i)) {
-                const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
-                const match = code.slice(start).match(/^\s*(\d+)\s*\[/);
-                if (!match) this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
+            const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
+            const match = code.slice(start).match(/^\s*(\d+)\s*\[/);
+            if (!match) this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
 
                 const bodyStart = start + match[0].length - 1;
                 const end = this.findEnd(code, bodyStart, "[", "]");
@@ -367,7 +366,8 @@ class aelmbyf66tpnoweuom {
 
                 i = end + 1;
                 continue;
-            }
+        }
+
 
             // Execute once
             if (code.startsWith("^floccinaucinihilipilification", i)) {
