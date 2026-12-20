@@ -188,15 +188,17 @@ class aelmbyf66tpnoweuom {
             if (code[i] === '"' || code[i] === "'") {
                 const quote = code[i];
                 const end = this.findEnd(code, i, quote, quote);
-                let value = code.slice(i + 1, end);
+            let value = code.slice(i + 1, end);
 
-                if (quote === "'") {
-                    value = [...value].reverse().join("");
-                }
+            value = this.interpolate(value);
 
-                this.print(this.interpolate(value));
-                i = end + 1;
-                continue;
+            if (quote === "'") {
+                value = [...value].reverse().join("");
+            }
+
+            this.print(value);
+                            i = end + 1;
+                            continue;
             }
 
             // Variable declaration: _:name:~value
