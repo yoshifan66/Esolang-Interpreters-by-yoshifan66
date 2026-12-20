@@ -24,6 +24,21 @@ class aelmbyf66tpnoweuom {
 
     // Find a matching closing bracket.
     findEnd(code, start, open, close) {
+        if (open === close) {
+            for (let i = start + 1; i < code.length; i++) {
+                if (code[i] === "\\") {
+                    i++;
+                    continue;
+                }
+
+                if (code[i] === close) {
+                    return i;
+                }
+            }
+
+            throw new Error(`Unclosed block: ${open}`);
+        }
+
         let depth = 1;
         let quote = null;
         let comment = false;
