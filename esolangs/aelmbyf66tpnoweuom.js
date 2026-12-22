@@ -400,10 +400,10 @@ class aelmbyf66tpnoweuom {
             if (code.startsWith("^superfragicalisticexpialidocious", i)) {
                 const start = i + "^superfragicalisticexpialidocious".length;
                 const parsed = this.readCondition(code, start);
-
+                
                 while (this.evaluate(parsed.condition) && !this.stopped) {
                     if (++this.steps > this.maxSteps) {
-                        this.error('Error: Step-limit reached. The program was terminated.\n');
+                        this.warning("Step-limit reached. The program was terminated.");
                         this.stopped = true;
                         break;
                     }
@@ -581,6 +581,7 @@ class aelmbyf66tpnoweuom {
 
     run(code, input = undefined) {
         this.output = "";
+        this.errors = [];
         this.stopped = false;
         this.steps = 0;
 
@@ -588,10 +589,14 @@ class aelmbyf66tpnoweuom {
             this.input = String(input);
             this.inputPosition = 0;
         }
-
+        
         code = this.removeComments(String(code));
         this.execute(code);
-        return this.output;
+
+        return {
+            output: this.output,
+            errors: this.errors
+        };
     }
 }
 
