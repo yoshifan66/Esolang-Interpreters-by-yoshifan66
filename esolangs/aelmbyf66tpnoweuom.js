@@ -179,7 +179,9 @@ class aelmbyf66tpnoweuom {
 
         while (i < code.length && !this.stopped) {
             if (++this.steps > this.maxSteps) {
-                this.error("Maximum execution steps exceeded.");
+                this.print('\n*"Disclaimer:"* Step-limit reached. The program was terminated.\n');
+                this.stopped = true;
+                break;
             }
 
             if (/\s/.test(code[i])) {
@@ -592,7 +594,7 @@ class aelmbyf66tpnoweuom {
 }
 
 export default {
-    name: "aelmbyf66tpnoweuom",
+    name: "an esolang made by yoshifan66 that probably no one will ever use or mention",
 
     run(code, input = "") {
         const interpreter = new aelmbyf66tpnoweuom({
