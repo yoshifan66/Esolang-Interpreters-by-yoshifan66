@@ -40,6 +40,7 @@ class aelmbyf66tpnoweuom {
                     i++;
                     continue;
                 }
+
                 if (c === quote) quote = null;
                 continue;
             }
@@ -50,7 +51,6 @@ class aelmbyf66tpnoweuom {
             }
 
             if (c === '"' || c === "'") {
-                if (open === close && c === open) return i;
                 quote = c;
                 continue;
             }
@@ -348,14 +348,12 @@ class aelmbyf66tpnoweuom {
                 const keyword = "^Pneumoultramicroscopicsilicovolcanoconiosis";
                 const start = i + keyword.length;
 
-                // Find position of the opening bracket
                 const open = code.indexOf("[", start);
 
                 if (open === -1) {
                     this.error("Missing [ after Pneumoultramicroscopicsilicovolcanoconiosis.");
                 }
-    
-                // Read loop count
+
                 const countExpression = code.slice(start, open).trim();
                 const count = Number(this.evaluate(countExpression));
 
@@ -363,11 +361,9 @@ class aelmbyf66tpnoweuom {
                     this.error("Invalid repetition count: " + countExpression);
                 }
 
-                // Find Block
                 const end = this.findEnd(code, open, "[", "]");
                 const body = code.slice(open + 1, end);
 
-                // Execute block
                 for (let n = 0; n < count && !this.stopped; n++) {
                     this.executeBlock(body);
                 }
@@ -375,7 +371,7 @@ class aelmbyf66tpnoweuom {
                 i = end + 1;
                 continue;
             }
-
+            
             // Infinite repetition
             if (code.startsWith("^floccinaucinihilipilification", i)) {
                 const start = i + "^floccinaucinihilipilification".length;
@@ -458,11 +454,15 @@ class aelmbyf66tpnoweuom {
                 const value = this.evaluate(code.slice(i + 4, end));
 
                 const chars = String(value).trim().split(/\s+/);
-                this.print(chars.map(n => String.fromCodePoint(Number(n))).join(""));
+
+                this.print(
+                    chars.map(n => String.fromCodePoint(Number(n))).join("")
+                );
+
                 i = end + 1;
                 continue;
             }
-
+            
             // Function declaration
             if (code[i] === "€") {
                 const match = code.slice(i).match(/^€([a-zA-Z_]\w*)\s*\[/);
