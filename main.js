@@ -43,8 +43,7 @@ async function loadLanguages() {
     try {
         const { owner, repository } = getRepository();
 
-        const apiURL =
-            `https://api.github.com/repos/${owner}/${repository}/contents/esolangs`;
+        const apiURL = `https://api.github.com/repos/${owner}/${repository}/contents/esolangs`;
 
         const response = await fetch(apiURL);
 
