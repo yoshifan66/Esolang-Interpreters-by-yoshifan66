@@ -179,7 +179,7 @@ class aelmbyf66tpnoweuom {
 
         while (i < code.length && !this.stopped) {
             if (++this.steps > this.maxSteps) {
-                this.print('\n*"Disclaimer:"* Step-limit reached. The program was terminated.\n');
+                this.error('Error: Step-limit reached. The program was terminated.\n');
                 this.stopped = true;
                 break;
             }
@@ -403,7 +403,9 @@ class aelmbyf66tpnoweuom {
 
                 while (this.evaluate(parsed.condition) && !this.stopped) {
                     if (++this.steps > this.maxSteps) {
-                        this.error("Loop limit exceeded.");
+                        this.error('Error: Step-limit reached. The program was terminated.\n');
+                        this.stopped = true;
+                        break;
                     }
                     this.executeBlock(parsed.yes);
                 }
