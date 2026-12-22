@@ -1,3 +1,4 @@
+
 class aelmbyf66tpnoweuom {
     constructor(options = {}) {
         this.vars = {};
@@ -22,23 +23,7 @@ class aelmbyf66tpnoweuom {
         throw new Error("Error: " + message);
     }
 
-    // Find a matching closing bracket.
     findEnd(code, start, open, close) {
-        if (open === close) {
-            for (let i = start + 1; i < code.length; i++) {
-                if (code[i] === "\\") {
-                    i++;
-                    continue;
-                }
-
-                if (code[i] === close) {
-                    return i;
-                }
-            }
-
-            throw new Error(`Unclosed block: ${open}`);
-        }
-
         let depth = 1;
         let quote = null;
         let comment = false;
@@ -47,20 +32,26 @@ class aelmbyf66tpnoweuom {
             const c = code[i];
 
             if (comment) {
-                if (c === "\\") {
-                    comment = false;
+                if (c === "\\") comment = false;
+                continue;
+            }
+
+            if (quote !== null) {
+                if (c === "\\" && i + 1 < code.length) {
                     i++;
+                    continue;
                 }
+                if (c === quote) quote = null;
                 continue;
             }
 
             if (c === "/") {
                 comment = true;
-                i++;
                 continue;
             }
 
             if (c === '"' || c === "'") {
+                if (open === close && c === open) return i;
                 quote = c;
                 continue;
             }
@@ -74,16 +65,13 @@ class aelmbyf66tpnoweuom {
         this.error("Unclosed block: " + open);
     }
 
-    // Replace variable references with their values.
     resolve(text) {
         text = String(text).trim();
 
-        // List length
         text = text.replace(/([a-zA-Z_]\w*)<>/g, (m, name) => {
             return this.lists[name]?.length ?? 0;
         });
 
-        // List item
         text = text.replace(/([a-zA-Z_]\w*)<([^<>]+)>/g, (m, name, index) => {
             const list = this.lists[name];
             if (!list) this.error("Unknown list: " + name);
@@ -92,13 +80,11 @@ class aelmbyf66tpnoweuom {
             return JSON.stringify(list[i] ?? 0);
         });
 
-        // Variables
         text = text.replace(/:([a-zA-Z_]\w*):/g, (m, name) => {
             if (!(name in this.vars)) this.error("Unknown variable: " + name);
             return JSON.stringify(this.vars[name]);
         });
 
-        // Input aliases: read the complete input
         text = text.replace(/@Put In|@Entered/g, () => {
             const remaining = this.input.slice(this.inputPosition);
             this.inputPosition = this.input.length;
@@ -108,7 +94,6 @@ class aelmbyf66tpnoweuom {
         return text;
     }
 
-    // Evaluate mathematical expressions and conditions.
     evaluate(expression) {
         expression = this.resolve(expression);
 
@@ -123,7 +108,6 @@ class aelmbyf66tpnoweuom {
             .replace(/\bor\b/g, "||")
             .replace(/\bnot\b/g, "!");
 
-        // Lua-style concatenation
         expression = expression.replace(/\.\./g, "+");
 
         try {
@@ -133,14 +117,11 @@ class aelmbyf66tpnoweuom {
         }
     }
 
-    // String interpolation.
     interpolate(str) {
-        // Evaluate expressions inside ts[...].
         str = str.replace(/ts\[([^\]]*)\]/g, (match, expression) => {
             return String(this.evaluate(expression));
         });
 
-        // Evaluate *expression* interpolation.
         str = str.replace(/\*([^*]+)\*/g, (match, expression) => {
             return this.evaluate(expression);
         });
@@ -148,7 +129,6 @@ class aelmbyf66tpnoweuom {
         return str;
     }
 
-    // Execute a block.
     executeBlock(code) {
         this.execute(code);
     }
@@ -168,10 +148,7 @@ class aelmbyf66tpnoweuom {
                     continue;
                 }
 
-                if (c === quote) {
-                    quote = null;
-                }
-
+                if (c === quote) quote = null;
                 continue;
             }
 
@@ -184,9 +161,7 @@ class aelmbyf66tpnoweuom {
             if (c === "/") {
                 const end = code.indexOf("\\", i + 1);
 
-                if (end === -1) {
-                    this.error("Unclosed comment.");
-                }
+                if (end === -1) this.error("Unclosed comment.");
 
                 const comment = code.slice(i, end + 1);
                 result += comment.replace(/[^\n]/g, "");
@@ -208,17 +183,16 @@ class aelmbyf66tpnoweuom {
                 this.error("Maximum execution steps exceeded.");
             }
 
-            // Whitespace
             if (/\s/.test(code[i])) {
                 i++;
                 continue;
             }
 
-            // Comments: / \ ... \ /
-            if (code[i] === "/" && code[i + 1] === "\\") {
-                const end = code.indexOf("\\/", i + 2);
+            // Comments
+            if (code[i] === "/") {
+                const end = code.indexOf("\\", i + 1);
                 if (end === -1) this.error("Unclosed comment.");
-                i = end + 2;
+                i = end + 1;
                 continue;
             }
 
@@ -232,20 +206,20 @@ class aelmbyf66tpnoweuom {
             if (code[i] === '"' || code[i] === "'") {
                 const quote = code[i];
                 const end = this.findEnd(code, i, quote, quote);
-            let value = code.slice(i + 1, end);
+                let value = code.slice(i + 1, end);
 
-            value = this.interpolate(value);
+                value = this.interpolate(value);
 
-            if (quote === "'") {
-                value = [...value].reverse().join("");
+                if (quote === "'") {
+                    value = [...value].reverse().join("");
+                }
+
+                this.print(value);
+                i = end + 1;
+                continue;
             }
 
-            this.print(value);
-                            i = end + 1;
-                            continue;
-            }
-
-            // Variable declaration: _:name:~value
+            // Variable declaration
             if (code.startsWith("_:", i)) {
                 const match = code.slice(i).match(/^_:([a-zA-Z_]\w*):~/);
                 if (match) {
@@ -259,7 +233,7 @@ class aelmbyf66tpnoweuom {
                 }
             }
 
-            // List declaration: `name´ <values>
+            // List declaration
             if (code[i] === "`") {
                 const match = code.slice(i).match(/^`([a-zA-Z_]\w*)´\s*</);
                 if (match) {
@@ -279,7 +253,7 @@ class aelmbyf66tpnoweuom {
                 }
             }
 
-            // Clear list: &name&
+            // Clear list
             if (code[i] === "&") {
                 const match = code.slice(i).match(/^&([a-zA-Z_]\w*)&/);
                 if (match) {
@@ -289,7 +263,7 @@ class aelmbyf66tpnoweuom {
                 }
             }
 
-            // Remove list item: $name<index>
+            // Remove list item
             if (code[i] === "$" && code[i + 1] !== "$") {
                 const match = code.slice(i).match(/^\$([a-zA-Z_]\w*)<([^>]+)>/);
                 if (match) {
@@ -302,30 +276,35 @@ class aelmbyf66tpnoweuom {
                 }
             }
 
-            // Append to list: $$name value
+            // Append to list
             if (code.startsWith("$$", i)) {
                 const match = code.slice(i).match(/^\$\$([a-zA-Z_]\w*)\s+/);
                 if (match) {
                     const name = match[1];
                     const end = this.statementEnd(code, i + match[0].length);
+
                     if (!this.lists[name]) this.lists[name] = [];
+
                     this.lists[name].push(
                         this.evaluate(code.slice(i + match[0].length, end))
                     );
+
                     i = end;
                     continue;
                 }
             }
 
-            // Set variable: !:name: value
+            // Set variable
             if (code.startsWith("!:", i)) {
                 const match = code.slice(i).match(/^!:([a-zA-Z_]\w*):\s*/);
                 if (match) {
                     const name = match[1];
                     const end = this.statementEnd(code, i + match[0].length);
+
                     this.vars[name] = this.evaluate(
                         code.slice(i + match[0].length, end)
                     );
+
                     i = end;
                     continue;
                 }
@@ -339,7 +318,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // when [condition] (true) {false}
+            // when
             if (code.startsWith("when", i) && /\s/.test(code[i + 4] || "")) {
                 const parsed = this.readCondition(code, i + 4);
                 const result = !!this.evaluate(parsed.condition);
@@ -352,28 +331,40 @@ class aelmbyf66tpnoweuom {
             }
 
             // Repetition
-            const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
-            const match = code.slice(start).match(/^\s*(\d+)\s*\[/);
-            if (!match) this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
+            if (code.startsWith("^Pneumoultramicroscopicsilicovolcanoconiosis", i)) {
+                const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
+                const match = code.slice(start).match(/^\s*([^\[]+?)\s*\[/);
+
+                if (!match) {
+                    this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
+                }
+
+                const count = Number(this.evaluate(match[1]));
+
+                if (!Number.isInteger(count) || count < 0) {
+                    this.error("Invalid repetition count.");
+                }
 
                 const bodyStart = start + match[0].length - 1;
                 const end = this.findEnd(code, bodyStart, "[", "]");
                 const body = code.slice(bodyStart + 1, end);
 
-                for (let n = 0; n < Number(match[1]) && !this.stopped; n++) {
+                for (let n = 0; n < count && !this.stopped; n++) {
                     this.executeBlock(body);
                 }
 
                 i = end + 1;
                 continue;
-        }
-
+            }
 
             // Execute once
             if (code.startsWith("^floccinaucinihilipilification", i)) {
                 const start = i + "^floccinaucinihilipilification".length;
                 const open = code.indexOf("[", start);
-                if (open === -1) this.error("Missing [ after floccinaucinihilipilification.");
+
+                if (open === -1) {
+                    this.error("Missing [ after floccinaucinihilipilification.");
+                }
 
                 const end = this.findEnd(code, open, "[", "]");
                 this.executeBlock(code.slice(open + 1, end));
@@ -488,11 +479,9 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Unknown character / unsupported syntax
             i++;
         }
     }
-
 
     statementEnd(code, start) {
         let quote = null;
@@ -501,22 +490,19 @@ class aelmbyf66tpnoweuom {
         for (let i = start; i < code.length; i++) {
             const c = code[i];
 
-            // Skip Comments
-            if (!quote && c === "/" && code[i + 1] === "\\") {
-                const end = code.indexOf("\\/", i + 2);
-    
-                if (end === -1) {
-                    this.error("Unclosed comment.");
-                }
-
-                i = end + 1;
+            if (!quote && c === "/") {
+                const end = code.indexOf("\\", i + 1);
+                if (end === -1) this.error("Unclosed comment.");
+                i = end;
                 continue;
             }
-            
+
             if (quote) {
-                if (c === quote && code[i - 1] !== "\\") {
-                    quote = null;
+                if (c === "\\" && i + 1 < code.length) {
+                    i++;
+                    continue;
                 }
+                if (c === quote) quote = null;
                 continue;
             }
 
