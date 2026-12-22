@@ -205,7 +205,23 @@ class aelmbyf66tpnoweuom {
             if (code[i] === '"' || code[i] === "'") {
                 const quote = code[i];
                 const end = this.findEnd(code, i, quote, quote);
+
                 let value = code.slice(i + 1, end);
+
+                // Check for a second empty string
+                let next = end + 1;
+                while (/\s/.test(code[next] || "")) next++;
+
+                const lineBreak =
+                    value.length === 0 &&
+                    code[next] === quote &&
+                    code[next + 1] === quote;
+
+                if (lineBreak) {
+                    this.print("\n");
+                    i = next + 2;
+                    continue;
+                }
 
                 value = this.interpolate(value);
 
