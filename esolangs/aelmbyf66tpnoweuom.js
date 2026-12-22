@@ -374,7 +374,7 @@ class aelmbyf66tpnoweuom {
                 continue;
             }
 
-            // Execute once
+            // Infinite repetition
             if (code.startsWith("^floccinaucinihilipilification", i)) {
                 const start = i + "^floccinaucinihilipilification".length;
                 const open = code.indexOf("[", start);
@@ -384,7 +384,12 @@ class aelmbyf66tpnoweuom {
                 }
 
                 const end = this.findEnd(code, open, "[", "]");
-                this.executeBlock(code.slice(open + 1, end));
+                const body = code.slice(open + 1, end);
+
+                while (!this.stopped) {
+                    this.executeBlock(body);
+                }
+
                 i = end + 1;
                 continue;
             }
