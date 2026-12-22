@@ -204,33 +204,29 @@ class aelmbyf66tpnoweuom {
             // String output
             if (code[i] === '"' || code[i] === "'") {
                 const quote = code[i];
-                const end = this.findEnd(code, i, quote, quote);
 
-                let value = code.slice(i + 1, end);
+                // Check if there are two "s or not
+                const lineBreak = code[i + 1] === quote;
 
-                // Check for a second empty string
-                let next = end + 1;
-                while (/\s/.test(code[next] || "")) next++;
+                const start = i + (lineBreak ? 2 : 1);
+                const marker = quote.repeat(lineBreak ? 2 : 1);
 
-                const lineBreak =
-                    value.length === 0 &&
-                    code[next] === quote &&
-                    code[next + 1] === quote;
+                const end = code.indexOf(marker, start);
 
-                if (lineBreak) {
-                    this.print("\n");
-                    i = next + 2;
-                    continue;
+                if (end === -1) {
+                    this.error("Unclosed string.");
                 }
 
+                let value = code.slice(start, end);
                 value = this.interpolate(value);
 
                 if (quote === "'") {
                     value = [...value].reverse().join("");
                 }
 
-                this.print(value);
-                i = end + 1;
+                this.print(value + (lineBreak ? "\n" : ""));
+
+                i = end + marker.length;
                 continue;
             }
 
