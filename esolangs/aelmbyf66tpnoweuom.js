@@ -332,17 +332,21 @@ class aelmbyf66tpnoweuom {
 
             // Repetition
             if (code.startsWith("^Pneumoultramicroscopicsilicovolcanoconiosis", i)) {
-                const start = i + "^Pneumoultramicroscopicsilicovolcanoconiosis".length;
-                const match = code.slice(start).match(/^\s*([^\[]+?)\s*\[/);
+                const keyword = "^Pneumoultramicroscopicsilicovolcanoconiosis";
+                const start = i + keyword.length;
+
+                const match = code.slice(start).match(/^\s*(.+?)\s*\[/);
 
                 if (!match) {
                     this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
+                    return;
                 }
 
                 const count = Number(this.evaluate(match[1]));
 
                 if (!Number.isInteger(count) || count < 0) {
                     this.error("Invalid repetition count.");
+                    return;
                 }
 
                 const bodyStart = start + match[0].length - 1;
