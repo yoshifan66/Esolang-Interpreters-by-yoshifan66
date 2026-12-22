@@ -1,3 +1,4 @@
+
 const languageContainer = document.getElementById("language-container");
 const languageSelect = document.getElementById("language-select");
 
@@ -68,6 +69,10 @@ async function loadLanguages() {
             try {
                 status.textContent = `Loading ${file.name}...`;
 
+                if (!file.download_url) {
+                    throw new Error("Missing download URL.");
+                }
+
                 const fileResponse = await fetch(file.download_url);
 
                 if (!fileResponse.ok) {
@@ -130,7 +135,7 @@ async function loadLanguages() {
 function updateLanguageList() {
     languageSelect.innerHTML = "";
 
-    languageContainer.hidden = languages.length <= 1;
+    languageContainer.hidden = false;
 
     if (languages.length === 0) {
         currentLanguage = null;
@@ -142,7 +147,7 @@ function updateLanguageList() {
     languages.forEach((language, index) => {
         const option = document.createElement("option");
 
-        option.value = index;
+        option.value = String(index);
         option.textContent = language.name;
 
         languageSelect.appendChild(option);
@@ -160,7 +165,7 @@ function selectLanguage(index) {
 
     if (!currentLanguage) return;
 
-    languageSelect.value = index;
+    languageSelect.value = String(index);
 
     codeInput.placeholder =
         `Write ${currentLanguage.name} code here`;
