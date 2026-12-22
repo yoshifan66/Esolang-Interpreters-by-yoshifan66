@@ -1,4 +1,3 @@
-
 class aelmbyf66tpnoweuom {
     constructor(options = {}) {
         this.vars = {};
@@ -335,24 +334,26 @@ class aelmbyf66tpnoweuom {
                 const keyword = "^Pneumoultramicroscopicsilicovolcanoconiosis";
                 const start = i + keyword.length;
 
-                const match = code.slice(start).match(/^\s*(.+?)\s*\[/);
+                // Find position of the opening bracket
+                const open = code.indexOf("[", start);
 
-                if (!match) {
-                    this.error("Invalid Pneumoultramicroscopicsilicovolcanoconiosis.");
-                    return;
+                if (open === -1) {
+                    this.error("Missing [ after Pneumoultramicroscopicsilicovolcanoconiosis.");
                 }
-
-                const count = Number(this.evaluate(match[1]));
+    
+                // Read loop count
+                const countExpression = code.slice(start, open).trim();
+                const count = Number(this.evaluate(countExpression));
 
                 if (!Number.isInteger(count) || count < 0) {
-                    this.error("Invalid repetition count.");
-                    return;
+                    this.error("Invalid repetition count: " + countExpression);
                 }
 
-                const bodyStart = start + match[0].length - 1;
-                const end = this.findEnd(code, bodyStart, "[", "]");
-                const body = code.slice(bodyStart + 1, end);
+                // Find Block
+                const end = this.findEnd(code, open, "[", "]");
+                const body = code.slice(open + 1, end);
 
+                // Execute block
                 for (let n = 0; n < count && !this.stopped; n++) {
                     this.executeBlock(body);
                 }
