@@ -186,7 +186,6 @@ async function runCode() {
 
     outputBox.value = "";
     status.textContent = "Running...";
-
     runButton.disabled = true;
 
     try {
@@ -195,18 +194,25 @@ async function runCode() {
             inputBox.value
         );
 
-        outputBox.value = result == null
-            ? ""
-            : String(result);
+        if (result == null) {
+            outputBox.value = "";
+        } else if (typeof result === "object") {
+            outputBox.value = result.output ?? "";
 
-        status.textContent = "Finished.";
+            if (result.errors?.length) {
+                status.textContent = "Finished with errors.";
+                console.error(result.errors);
+            } else {
+                status.textContent = "Finished.";
+            }
+        } else {
+            outputBox.value = String(result);
+            status.textContent = "Finished.";
+        }
 
     } catch (error) {
         console.error(error);
-
-        status.textContent =
-            "Runtime error: " + error.message;
-
+        status.textContent = "Runtime error: " + error.message;
     } finally {
         runButton.disabled = false;
     }
